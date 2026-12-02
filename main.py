@@ -1,0 +1,204 @@
+
+from fastapi import FastAPI, Depends, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, model_validator, Field
+from typing import Literal
+import os
+from dotenv import load_dotenv
+
+load_dotenv()
+
+# SQLAlchemy imports
+from sqlalchemy import (
+    create_engine,
+    Column,
+    Integer,
+    String,
+    Text,
+    DateTime,
+    func
+)
+from sqlalchemy.orm import declarative_base, sessionmaker, Session
+from sqlalchemy.engine import URL
+from sqlalchemy.exc import SQLAlchemyError
+
+
+# ==========================================
+# 1. DATABASE CONNECTION
+# ==========================================
+
+DATABASE_URL = URL.create(
+    drivername="mysql+pymysql",
+    username=os.getenv("DB_USER"),
+    password=os.getenv("DB_PASSWORD"),
+    host=os.getenv("DB_HOST"),
+    port=int(os.getenv("DB_PORT", "3306")),
+    database=os.getenv("DB_NAME")
+)
+
+engine = create_engine(
+    DATABASE_URL,
+    echo=True,
+    pool_pre_ping=True
+)
+
+SessionLocal = sessionmaker(
+    autocommit=False,
+    autoflush=False,
+    bind=engine
+)
+
+Base = declarative_base()
+
+
+# ==========================================
+# 2. DATABASE TABLE MODEL
+# ==========================================
+
+class InsuranceEnquiry(Base):
+
+    __tablename__ = "insurance_enquiries"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    name = Column(String(50), nullable=False)
+    age = Column(Integer, nullable=False)
+    gender = Column(String(10), nullable=False)
+    number_of_children = Column(Integer, nullable=False)
+    phone_number = Column(String(10), nullable=False)
+    city = Column(String(50), nullable=False)
+    state = Column(String(50), nullable=False)
+    insurance_wanted = Column(String(20), nullable=False)
+    other_insurance_details = Column(Text, nullable=True)
+    created_at = Column(
+        DateTime,
+        server_default=func.current_timestamp()
+    )
+
+
+# ==========================================
+# 3. DATABASE SESSION
+# ==========================================
+
+def get_db():
+
+    db = SessionLocal()
+
+    try:
+        yield db
+
+    finally:
+        db.close()
+
+
+# ==========================================
+# 4. CREATE FASTAPI APPLICATION
+# ==========================================
+
+app = FastAPI(
+    title="General Insurance Enquiry System"
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"]
+)
+
+
+# ==========================================
+# 5. CUSTOMER INFORMATION MODEL
+# ==========================================
+
+class InsuranceDetails(BaseModel):
+
+    name: str = Field(min_length=2, max_length=50)
+
+    age: int = Field(gt=0, le=100)
+
+    gender: Literal["Male", "Female", "Other"]
+
+    number_of_children: int = Field(ge=0, le=20)
+
+    phone_number: str = Field(
+        pattern=r"^[6-9]\d{9}$"
+    )
+
+    city: str = Field(min_length=2, max_length=50)
+
+    state: str
+
+    insurance_wanted: Literal[
+        "Health",
+        "Life",
+        "Automobile",
+        "Home",
+        "Business",
+        "Others"
+    ]
+
+    other_insurance_details: str | None = None
+
+    @model_validator(mode="after")
+    def check_other_insurance(self):
+
+        if self.insurance_wanted == "Others":
+
+            if not self.other_insurance_details or not self.other_insurance_details.strip():
+
+                raise ValueError(
+                    "Please describe your insurance requirement"
+                )
+
+        return self
+
+
+# ==========================================
+# 6. HOME ENDPOINT
+# ==========================================
+
+@app.get("/")
+def home():
+
+    return {
+        "message": "Welcome to the General Insurance Enquiry System"
+    }
+
+
+# ==========================================
+# 7. SUBMIT INSURANCE ENQUIRY
+# ==========================================
+
+@app.post("/submit")
+def submit_insurance(
+    data: InsuranceDetails,
+    db: Session = Depends(get_db)
+):
+
+    try:
+
+        new_enquiry = InsuranceEnquiry(
+            **data.model_dump()
+        )
+
+        db.add(new_enquiry)
+
+        db.commit()
+
+        db.refresh(new_enquiry)
+
+        return {
+            "message": "Insurance enquiry submitted successfully",
+            "enquiry_id": new_enquiry.id,
+            "customer_details": data.model_dump()
+        }
+
+    except SQLAlchemyError:
+
+        db.rollback()
+
+        raise HTTPException(
+            status_code=500,
+            detail="Unable to save insurance enquiry in database"
+        )
