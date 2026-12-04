@@ -5,8 +5,8 @@ from pydantic import BaseModel, model_validator, Field
 from typing import Literal
 import os
 from dotenv import load_dotenv
-
 load_dotenv()
+from logger import logger
 
 # SQLAlchemy imports
 from sqlalchemy import (
@@ -97,6 +97,7 @@ def get_db():
 app = FastAPI(
     title="General Insurance Enquiry System"
 )
+logger.info("General Insurance Enquiry System started")
 
 app.add_middleware(
     CORSMiddleware,
@@ -170,14 +171,16 @@ def home():
 # 7. SUBMIT INSURANCE ENQUIRY
 # ==========================================
 
+
 @app.post("/submit")
 def submit_insurance(
     data: InsuranceDetails,
     db: Session = Depends(get_db)
 ):
+    # Log when a customer submits an enquiry
+    logger.info("New insurance enquiry received")
 
     try:
-
         new_enquiry = InsuranceEnquiry(
             **data.model_dump()
         )
@@ -188,6 +191,11 @@ def submit_insurance(
 
         db.refresh(new_enquiry)
 
+        # Log successful database insertion
+        logger.info(
+            f"Insurance enquiry saved successfully. Enquiry ID: {new_enquiry.id}"
+        )
+
         return {
             "message": "Insurance enquiry submitted successfully",
             "enquiry_id": new_enquiry.id,
@@ -195,8 +203,10 @@ def submit_insurance(
         }
 
     except SQLAlchemyError:
-
         db.rollback()
+
+        # Log database error with traceback
+        logger.exception("Failed to save insurance enquiry")
 
         raise HTTPException(
             status_code=500,
