@@ -1,5 +1,4 @@
-
-from fastapi import FastAPI, Depends, HTTPException
+from fastapi import FastAPI, Depends, HTTPException, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, model_validator, Field
 from typing import Literal
@@ -7,6 +6,7 @@ import os
 from dotenv import load_dotenv
 load_dotenv()
 from logger import logger
+from pdf_reader import extract_text_from_pdf, extract_customer_details
 
 # SQLAlchemy imports
 from sqlalchemy import (
@@ -212,3 +212,43 @@ def submit_insurance(
             status_code=500,
             detail="Unable to save insurance enquiry in database"
         )
+
+
+# ==========================================
+# 8. UPLOAD PDF AND EXTRACT CUSTOMER DETAILS
+# ==========================================
+
+@app.post("/upload-pdf")
+async def upload_pdf(file: UploadFile = File(...)):
+
+    # Check uploaded file type
+    if file.content_type != "application/pdf":
+        raise HTTPException(
+            status_code=400,
+            detail="Please upload a PDF file"
+        )
+
+    try:
+        # Read uploaded PDF as bytes
+        pdf_bytes = await file.read()
+
+        # Extract text from PDF
+        extracted_text = extract_text_from_pdf(pdf_bytes)
+
+        # Convert extracted text into structured details
+        customer_details = extract_customer_details(extracted_text)
+
+        # Check whether PDF contains readable text
+        if not extracted_text.strip():
+            raise HTTPException(
+                status_code=400,
+                detail="No readable text found in PDF"
+            )
+
+        return {
+            "message": "PDF processed successfully",
+            "customer_details": customer_details
+        }
+
+    finally:
+        await file.close()

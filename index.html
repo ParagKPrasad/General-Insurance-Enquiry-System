@@ -5,7 +5,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>General Insurance Enquiry Form</title>
 </head>
 
@@ -15,23 +14,56 @@
 
     <p>Please fill in your details to submit an insurance enquiry.</p>
 
+    <h2>Choose Your Entry Method</h2>
+
+    <input type="radio" id="manualEntry" name="entry_method"
+           value="Manual" checked>
+    <label for="manualEntry">Manual Entry</label>
+
+    <input type="radio" id="pdfEntry" name="entry_method"
+           value="PDF">
+    <label for="pdfEntry">Upload PDF</label>
+
+    <br><br>
+
+    <!-- PDF Upload Section -->
+
+    <div id="pdfUploadSection" hidden>
+
+        <h2>Upload Customer Details PDF</h2>
+
+        <input type="file" id="pdfFile"
+               accept=".pdf,application/pdf">
+
+        <button type="button" id="uploadPdfButton">
+            Upload and Extract Details
+        </button>
+
+        <p id="pdfMessage"></p>
+
+    </div>
+
+    <hr>
+
+    <p><b>* This field is compulsory.</b></p>
+
     <form id="insuranceForm">
 
         <h2>Personal Information</h2>
 
         <!-- Name -->
-        <label for="name"><b>Full Name:</b></label>
+        <label for="name"><b>Full Name *</b></label>
         <input type="text" id="name" name="name" required>
         <br><br>
 
         <!-- Age -->
-        <label for="age"><b>Age:</b></label>
+        <label for="age"><b>Age *</b></label>
         <input type="text" id="age" name="age"
                inputmode="numeric" pattern="[0-9]+" required>
         <br><br>
 
         <!-- Gender -->
-        <b>Gender:</b>
+        <b>Gender *</b>
 
         <input type="radio" id="male" name="gender"
                value="Male" required>
@@ -49,7 +81,7 @@
 
         <!-- Number of Children -->
         <label for="number_of_children">
-            <b>Number of Children:</b>
+            <b>Number of Children *</b>
         </label>
 
         <input type="text" id="number_of_children"
@@ -59,7 +91,7 @@
         <br><br>
 
         <!-- Phone Number -->
-        <label for="phone_number"><b>Phone Number:</b></label>
+        <label for="phone_number"><b>Phone Number *</b></label>
 
         <input type="tel" id="phone_number"
                name="phone_number"
@@ -68,26 +100,24 @@
 
         <br><br>
 
-
         <h2>Location Information</h2>
 
         <!-- City -->
-        <label for="city"><b>City:</b></label>
+        <label for="city"><b>City *</b></label>
         <input type="text" id="city" name="city" required>
 
         <br><br>
 
         <!-- State -->
-        <label for="state"><b>State:</b></label>
+        <label for="state"><b>State *</b></label>
         <input type="text" id="state" name="state" required>
 
         <br><br>
 
-
         <h2>Insurance Information</h2>
 
         <!-- Insurance Selection -->
-        <p><b>Which insurance are you interested in?</b></p>
+        <p><b>Which insurance are you interested in? *</b></p>
 
         <input type="radio" id="health"
                name="insurance_wanted"
@@ -131,12 +161,11 @@
 
         <br><br>
 
-
         <!-- Others Description -->
         <div id="otherInsuranceBox" hidden>
 
             <label for="other_insurance_details">
-                <b>Please describe your insurance requirement:</b>
+                <b>Please describe your insurance requirement *</b>
             </label>
 
             <br><br>
@@ -152,13 +181,11 @@
 
         <br>
 
-        <!-- Submit Button -->
         <button type="submit">Submit Enquiry</button>
 
     </form>
 
     <h3 id="responseMessage"></h3>
-
 
     <script>
 
@@ -170,8 +197,55 @@
             "other_insurance_details"
         );
 
+        const pdfSection = document.getElementById("pdfUploadSection");
 
-        // Show Others description box
+        const pdfFile = document.getElementById("pdfFile");
+
+        const pdfMessage = document.getElementById("pdfMessage");
+
+        const uploadPdfButton = document.getElementById(
+            "uploadPdfButton"
+        );
+
+
+        // Switch between Manual Entry and PDF Upload
+
+        document.querySelectorAll(
+            'input[name="entry_method"]'
+        ).forEach(function(option) {
+
+            option.addEventListener("change", function() {
+
+                pdfSection.hidden = this.value !== "PDF";
+
+                pdfMessage.textContent = "";
+
+            });
+
+        });
+
+
+        // Show or hide Others description
+
+        function updateOtherInsurance() {
+
+            const selectedInsurance = document.querySelector(
+                'input[name="insurance_wanted"]:checked'
+            );
+
+            const isOthers = selectedInsurance &&
+                selectedInsurance.value === "Others";
+
+            otherBox.hidden = !isOthers;
+
+            otherDetails.required = Boolean(isOthers);
+
+            if (!isOthers) {
+                otherDetails.value = "";
+            }
+
+        }
+
 
         const insuranceOptions = document.querySelectorAll(
             'input[name="insurance_wanted"]'
@@ -179,24 +253,133 @@
 
         insuranceOptions.forEach(function(option) {
 
-            option.addEventListener("change", function() {
+            option.addEventListener("change", updateOtherInsurance);
 
-                if (this.value === "Others") {
+        });
 
-                    otherBox.hidden = false;
-                    otherDetails.required = true;
+
+        // Upload PDF and extract customer details
+
+        uploadPdfButton.addEventListener("click", async function() {
+
+            const file = pdfFile.files[0];
+
+            if (!file) {
+
+                pdfMessage.textContent = "Please select a PDF file.";
+
+                return;
+
+            }
+
+            if (file.type !== "application/pdf") {
+
+                pdfMessage.textContent = "Please select a valid PDF file.";
+
+                return;
+
+            }
+
+            const uploadData = new FormData();
+
+            uploadData.append("file", file);
+
+            pdfMessage.textContent = "Processing PDF...";
+
+            uploadPdfButton.disabled = true;
+
+            try {
+
+                const response = await fetch(
+                    "http://127.0.0.1:8000/upload-pdf",
+                    {
+                        method: "POST",
+                        body: uploadData
+                    }
+                );
+
+                const result = await response.json();
+
+                if (!response.ok) {
+
+                    throw new Error(
+                        result.detail || "PDF processing failed."
+                    );
 
                 }
 
-                else {
+                const details = result.customer_details;
 
-                    otherBox.hidden = true;
-                    otherDetails.required = false;
-                    otherDetails.value = "";
+                // Automatically fill available text fields
+
+                document.getElementById("name").value =
+                    details.name || "";
+
+                document.getElementById("age").value =
+                    details.age ?? "";
+
+                document.getElementById("phone_number").value =
+                    details.phone_number || "";
+
+                document.getElementById("city").value =
+                    details.city || "";
+
+                document.getElementById("state").value =
+                    details.state || "";
+
+                document.getElementById("number_of_children").value =
+                    details.number_of_children ?? "";
+
+
+                // Automatically select gender
+
+                if (details.gender) {
+
+                    const genderOption = document.querySelector(
+                        'input[name="gender"][value="' +
+                        details.gender + '"]'
+                    );
+
+                    if (genderOption) {
+                        genderOption.checked = true;
+                    }
 
                 }
 
-            });
+
+                // Automatically select insurance type if extracted
+
+                if (details.insurance_wanted) {
+
+                    const insuranceOption = document.querySelector(
+                        'input[name="insurance_wanted"][value="' +
+                        details.insurance_wanted + '"]'
+                    );
+
+                    if (insuranceOption) {
+                        insuranceOption.checked = true;
+                    }
+
+                }
+
+                updateOtherInsurance();
+
+                pdfMessage.textContent =
+                    "PDF processed successfully. Please review the details and complete any missing fields.";
+
+            }
+
+            catch (error) {
+
+                pdfMessage.textContent = error.message;
+
+            }
+
+            finally {
+
+                uploadPdfButton.disabled = false;
+
+            }
 
         });
 
@@ -251,6 +434,7 @@
                     form.reset();
 
                     otherBox.hidden = true;
+
                     otherDetails.required = false;
 
                 }
@@ -279,5 +463,4 @@
     </script>
 
 </body>
-
 </html>
