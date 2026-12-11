@@ -1,10 +1,18 @@
+
 from fastapi import FastAPI, Depends, HTTPException, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse
+
 from pydantic import BaseModel, model_validator, Field
 from typing import Literal
+
 import os
+from pathlib import Path
 from dotenv import load_dotenv
+
 load_dotenv()
+
 from logger import logger
 from pdf_reader import extract_text_from_pdf, extract_customer_details
 
@@ -18,13 +26,24 @@ from sqlalchemy import (
     DateTime,
     func
 )
+
 from sqlalchemy.orm import declarative_base, sessionmaker, Session
 from sqlalchemy.engine import URL
 from sqlalchemy.exc import SQLAlchemyError
 
 
 # ==========================================
-# 1. DATABASE CONNECTION
+# 1. PROJECT PATHS
+# ==========================================
+
+BASE_DIR = Path(__file__).resolve().parent
+
+TEMPLATE_DIR = BASE_DIR / "templates"
+STATIC_DIR = BASE_DIR / "static"
+
+
+# ==========================================
+# 2. DATABASE CONNECTION
 # ==========================================
 
 DATABASE_URL = URL.create(
@@ -52,7 +71,7 @@ Base = declarative_base()
 
 
 # ==========================================
-# 2. DATABASE TABLE MODEL
+# 3. DATABASE TABLE MODEL
 # ==========================================
 
 class InsuranceEnquiry(Base):
@@ -69,6 +88,7 @@ class InsuranceEnquiry(Base):
     state = Column(String(50), nullable=False)
     insurance_wanted = Column(String(20), nullable=False)
     other_insurance_details = Column(Text, nullable=True)
+
     created_at = Column(
         DateTime,
         server_default=func.current_timestamp()
@@ -76,7 +96,7 @@ class InsuranceEnquiry(Base):
 
 
 # ==========================================
-# 3. DATABASE SESSION
+# 4. DATABASE SESSION
 # ==========================================
 
 def get_db():
@@ -91,12 +111,13 @@ def get_db():
 
 
 # ==========================================
-# 4. CREATE FASTAPI APPLICATION
+# 5. CREATE FASTAPI APPLICATION
 # ==========================================
 
 app = FastAPI(
     title="General Insurance Enquiry System"
 )
+
 logger.info("General Insurance Enquiry System started")
 
 app.add_middleware(
@@ -109,7 +130,18 @@ app.add_middleware(
 
 
 # ==========================================
-# 5. CUSTOMER INFORMATION MODEL
+# 6. CONNECT STATIC FILES
+# ==========================================
+
+app.mount(
+    "/static",
+    StaticFiles(directory=str(STATIC_DIR)),
+    name="static"
+)
+
+
+# ==========================================
+# 7. CUSTOMER INFORMATION MODEL
 # ==========================================
 
 class InsuranceDetails(BaseModel):
@@ -146,7 +178,10 @@ class InsuranceDetails(BaseModel):
 
         if self.insurance_wanted == "Others":
 
-            if not self.other_insurance_details or not self.other_insurance_details.strip():
+            if (
+                not self.other_insurance_details
+                or not self.other_insurance_details.strip()
+            ):
 
                 raise ValueError(
                     "Please describe your insurance requirement"
@@ -155,32 +190,65 @@ class InsuranceDetails(BaseModel):
         return self
 
 
+
 # ==========================================
-# 6. HOME ENDPOINT
+# 8. WEBSITE PAGES
 # ==========================================
 
 @app.get("/")
 def home():
 
-    return {
-        "message": "Welcome to the General Insurance Enquiry System"
-    }
+    return FileResponse(
+        TEMPLATE_DIR / "home.html"
+    )
 
+
+@app.get("/enquiry")
+def enquiry_page():
+
+    return FileResponse(
+        TEMPLATE_DIR / "index.html"
+    )
+
+
+@app.get("/login")
+def login_page():
+
+    return FileResponse(
+        TEMPLATE_DIR / "login.html"
+    )
+
+
+@app.get("/register")
+def register_page():
+
+    return FileResponse(
+        TEMPLATE_DIR / "register.html"
+    )
+
+
+
+@app.get("/enquiry")
+def enquiry_page():
+
+    return FileResponse(
+        TEMPLATE_DIR / "index.html"
+    )
 
 # ==========================================
-# 7. SUBMIT INSURANCE ENQUIRY
+# 9. SUBMIT INSURANCE ENQUIRY
 # ==========================================
-
 
 @app.post("/submit")
 def submit_insurance(
     data: InsuranceDetails,
     db: Session = Depends(get_db)
 ):
-    # Log when a customer submits an enquiry
+
     logger.info("New insurance enquiry received")
 
     try:
+
         new_enquiry = InsuranceEnquiry(
             **data.model_dump()
         )
@@ -191,7 +259,6 @@ def submit_insurance(
 
         db.refresh(new_enquiry)
 
-        # Log successful database insertion
         logger.info(
             f"Insurance enquiry saved successfully. Enquiry ID: {new_enquiry.id}"
         )
@@ -203,10 +270,12 @@ def submit_insurance(
         }
 
     except SQLAlchemyError:
+
         db.rollback()
 
-        # Log database error with traceback
-        logger.exception("Failed to save insurance enquiry")
+        logger.exception(
+            "Failed to save insurance enquiry"
+        )
 
         raise HTTPException(
             status_code=500,
@@ -215,31 +284,31 @@ def submit_insurance(
 
 
 # ==========================================
-# 8. UPLOAD PDF AND EXTRACT CUSTOMER DETAILS
+# 10. UPLOAD PDF AND EXTRACT CUSTOMER DETAILS
 # ==========================================
 
 @app.post("/upload-pdf")
 async def upload_pdf(file: UploadFile = File(...)):
 
-    # Check uploaded file type
     if file.content_type != "application/pdf":
+
         raise HTTPException(
             status_code=400,
             detail="Please upload a PDF file"
         )
 
     try:
-        # Read uploaded PDF as bytes
+
         pdf_bytes = await file.read()
 
-        # Extract text from PDF
         extracted_text = extract_text_from_pdf(pdf_bytes)
 
-        # Convert extracted text into structured details
-        customer_details = extract_customer_details(extracted_text)
+        customer_details = extract_customer_details(
+            extracted_text
+        )
 
-        # Check whether PDF contains readable text
         if not extracted_text.strip():
+
             raise HTTPException(
                 status_code=400,
                 detail="No readable text found in PDF"
@@ -251,4 +320,5 @@ async def upload_pdf(file: UploadFile = File(...)):
         }
 
     finally:
+
         await file.close()

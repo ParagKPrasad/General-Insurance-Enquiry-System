@@ -1,0 +1,562 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>SecureLife | Insurance Advisory Platform</title>
+
+    <!-- Bootstrap CSS -->
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+</head>
+
+<body>
+
+    <!-- ================= NAVIGATION BAR ================= -->
+
+    <nav class="navbar navbar-expand-lg bg-white shadow-sm sticky-top">
+
+        <div class="container">
+
+            <a class="navbar-brand fw-bold text-primary fs-3" href="/">
+                🛡️ SecureLife
+            </a>
+
+            <button
+                class="navbar-toggler"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarMenu"
+                aria-controls="navbarMenu"
+                aria-expanded="false"
+                aria-label="Toggle navigation"
+            >
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse" id="navbarMenu">
+
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-3">
+
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/">Home</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="#services">Services</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="#how-it-works">How It Works</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="#about">About Us</a>
+                    </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="#contact">Contact</a>
+                    </li>
+
+                    <!-- LOGIN BUTTON -->
+
+                    <li class="nav-item">
+                        <a class="nav-link fw-semibold" href="/login">
+                            Login
+                        </a>
+                    </li>
+
+                    <!-- REGISTER BUTTON -->
+
+                    <li class="nav-item">
+                        <a href="/register"
+                           class="btn btn-outline-primary rounded-pill px-4">
+                            Register
+                        </a>
+                    </li>
+
+                    <!-- ENQUIRY BUTTON -->
+
+                    <li class="nav-item">
+                        <a href="/enquiry"
+                           class="btn btn-primary rounded-pill px-4">
+                            Submit Enquiry
+                        </a>
+                    </li>
+
+                </ul>
+
+            </div>
+
+        </div>
+
+    </nav>
+
+
+    <!-- ================= HERO SECTION ================= -->
+
+    <section class="bg-primary text-white py-5">
+
+        <div class="container py-4">
+
+            <div class="row align-items-center">
+
+                <div class="col-lg-7">
+
+                    <span class="badge bg-light text-primary p-2 mb-3">
+                        YOUR INSURANCE ADVISORY PARTNER
+                    </span>
+
+                    <h1 class="display-4 fw-bold">
+                        Make Smarter Insurance Decisions
+                    </h1>
+
+                    <p class="lead mt-3">
+                        Explore insurance options, understand your
+                        requirements and get assistance through a
+                        simple enquiry process.
+                    </p>
+
+                    <div class="d-flex flex-wrap gap-3 mt-4">
+
+                        <a href="/enquiry" class="btn btn-light btn-lg">
+                            Get Started →
+                        </a>
+
+                        <a href="/enquiry" class="btn btn-outline-light btn-lg">
+                            📄 Upload PDF
+                        </a>
+
+                    </div>
+
+                    <div class="row mt-5">
+
+                        <div class="col-4">
+                            <h5>⚡ Quick</h5>
+                            <small>Simple Enquiry</small>
+                        </div>
+
+                        <div class="col-4">
+                            <h5>📄 Smart</h5>
+                            <small>PDF Auto-Fill</small>
+                        </div>
+
+                        <div class="col-4">
+                            <h5>🛡️ Secure</h5>
+                            <small>Customer Focus</small>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <!-- RIGHT FEATURE CARD -->
+
+                <div class="col-lg-5 mt-5 mt-lg-0">
+
+                    <div class="bg-white text-dark rounded-4 shadow p-4">
+
+                        <h3 class="fw-bold text-primary">
+                            Insurance Made Simpler
+                        </h3>
+
+                        <p class="text-secondary">
+                            Submit your details manually or upload
+                            a PDF to automatically fill available
+                            information in your enquiry form.
+                        </p>
+
+                        <hr>
+
+                        <div class="d-flex align-items-center mb-3">
+                            <span class="fs-3 me-3">❤️</span>
+                            <strong>Health Insurance</strong>
+                        </div>
+
+                        <div class="d-flex align-items-center mb-3">
+                            <span class="fs-3 me-3">☂️</span>
+                            <strong>Life Insurance</strong>
+                        </div>
+
+                        <div class="d-flex align-items-center mb-3">
+                            <span class="fs-3 me-3">🚗</span>
+                            <strong>Automobile Insurance</strong>
+                        </div>
+
+                        <div class="d-flex align-items-center mb-3">
+                            <span class="fs-3 me-3">🏠</span>
+                            <strong>Home Insurance</strong>
+                        </div>
+
+                        <div class="d-flex align-items-center mb-3">
+                            <span class="fs-3 me-3">💼</span>
+                            <strong>Business Insurance</strong>
+                        </div>
+
+                        <div class="d-flex align-items-center mb-3">
+                            <span class="fs-3 me-3">📋</span>
+                            <strong>Others</strong>
+                        </div>
+
+                        <a href="/enquiry" class="btn btn-primary w-100 mt-3">
+                            Start Your Enquiry
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= INSURANCE SERVICES ================= -->
+
+    <section id="services" class="py-5">
+
+        <div class="container">
+
+            <div class="text-center mb-5">
+
+                <h2 class="fw-bold">
+                    Explore Our Insurance Services
+                </h2>
+
+                <p class="text-secondary">
+                    Choose the insurance category that matches
+                    your requirements.
+                </p>
+
+            </div>
+
+            <div class="row g-4">
+
+                <!-- HEALTH INSURANCE -->
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 shadow-sm border-0 p-3">
+                        <div class="card-body">
+                            <h2>❤️</h2>
+                            <h4 class="text-primary">Health Insurance</h4>
+                            <p class="text-secondary">
+                                Explore health insurance options
+                                according to your requirements.
+                            </p>
+                            <a href="/enquiry" class="btn btn-outline-primary">
+                                Enquire Now →
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- LIFE INSURANCE -->
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 shadow-sm border-0 p-3">
+                        <div class="card-body">
+                            <h2>☂️</h2>
+                            <h4 class="text-primary">Life Insurance</h4>
+                            <p class="text-secondary">
+                                Explore life insurance options
+                                for your financial planning needs.
+                            </p>
+                            <a href="/enquiry" class="btn btn-outline-primary">
+                                Enquire Now →
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AUTOMOBILE INSURANCE -->
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 shadow-sm border-0 p-3">
+                        <div class="card-body">
+                            <h2>🚗</h2>
+                            <h4 class="text-primary">Automobile Insurance</h4>
+                            <p class="text-secondary">
+                                Explore insurance options
+                                for your vehicle.
+                            </p>
+                            <a href="/enquiry" class="btn btn-outline-primary">
+                                Enquire Now →
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- HOME INSURANCE -->
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 shadow-sm border-0 p-3">
+                        <div class="card-body">
+                            <h2>🏠</h2>
+                            <h4 class="text-primary">Home Insurance</h4>
+                            <p class="text-secondary">
+                                Explore insurance options
+                                for your home and property.
+                            </p>
+                            <a href="/enquiry" class="btn btn-outline-primary">
+                                Enquire Now →
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BUSINESS INSURANCE -->
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 shadow-sm border-0 p-3">
+                        <div class="card-body">
+                            <h2>💼</h2>
+                            <h4 class="text-primary">Business Insurance</h4>
+                            <p class="text-secondary">
+                                Explore insurance options
+                                for your business requirements.
+                            </p>
+                            <a href="/enquiry" class="btn btn-outline-primary">
+                                Enquire Now →
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- OTHERS -->
+
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 shadow-sm border-0 p-3">
+                        <div class="card-body">
+                            <h2>📋</h2>
+                            <h4 class="text-primary">Others</h4>
+                            <p class="text-secondary">
+                                Have another insurance requirement?
+                                Tell us what kind of assistance you need.
+                            </p>
+                            <a href="/enquiry" class="btn btn-outline-primary">
+                                Enquire Now →
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= HOW IT WORKS ================= -->
+
+    <section id="how-it-works" class="bg-light py-5">
+
+        <div class="container">
+
+            <div class="text-center mb-5">
+
+                <h2 class="fw-bold">How It Works</h2>
+
+                <p class="text-secondary">
+                    Submit your insurance enquiry in three simple steps.
+                </p>
+
+            </div>
+
+            <div class="row g-4 text-center">
+
+                <div class="col-md-4">
+                    <div class="bg-white rounded-4 shadow-sm p-4 h-100">
+                        <h1>📝</h1>
+                        <h5 class="fw-bold mt-3">1. Share Details</h5>
+                        <p class="text-secondary">
+                            Fill in your information manually
+                            or upload a PDF document.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="bg-white rounded-4 shadow-sm p-4 h-100">
+                        <h1>📄</h1>
+                        <h5 class="fw-bold mt-3">2. Automatic Extraction</h5>
+                        <p class="text-secondary">
+                            Our PDF feature extracts available
+                            information for your review.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="bg-white rounded-4 shadow-sm p-4 h-100">
+                        <h1>✅</h1>
+                        <h5 class="fw-bold mt-3">3. Submit Enquiry</h5>
+                        <p class="text-secondary">
+                            Review your information and submit
+                            your enquiry for further assistance.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= ABOUT SECTION ================= -->
+
+    <section id="about" class="py-5">
+
+        <div class="container text-center">
+
+            <h2 class="fw-bold">Why Choose SecureLife?</h2>
+
+            <p class="text-secondary mt-3">
+                Our goal is to make the insurance enquiry process
+                simpler, more accessible and convenient.
+            </p>
+
+            <div class="row mt-4 g-4">
+
+                <div class="col-md-4">
+                    <h4>Simple Process</h4>
+                    <p class="text-secondary">
+                        Submit your requirements through
+                        an easy enquiry form.
+                    </p>
+                </div>
+
+                <div class="col-md-4">
+                    <h4>PDF Assistance</h4>
+                    <p class="text-secondary">
+                        Upload a PDF and automatically
+                        extract available customer details.
+                    </p>
+                </div>
+
+                <div class="col-md-4">
+                    <h4>Customer Focus</h4>
+                    <p class="text-secondary">
+                        Review and correct your information
+                        before submitting your enquiry.
+                    </p>
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= CALL TO ACTION ================= -->
+
+    <section class="bg-primary text-white text-center py-5">
+
+        <div class="container">
+
+            <h2 class="fw-bold">Ready to Get Started?</h2>
+
+            <p class="lead">
+                Tell us about your insurance requirements.
+            </p>
+
+            <a href="/enquiry" class="btn btn-light btn-lg">
+                Submit Your Enquiry
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================= FOOTER ================= -->
+
+    <footer id="contact" class="bg-dark text-white py-5">
+
+        <div class="container">
+
+            <div class="row g-4">
+
+                <div class="col-md-4">
+                    <h3 class="fw-bold">🛡️ SecureLife</h3>
+                    <p class="text-secondary">
+                        Your insurance enquiry and advisory platform.
+                    </p>
+                </div>
+
+                <div class="col-md-4">
+                    <h5>Quick Links</h5>
+
+                    <p>
+                        <a href="/" class="text-white text-decoration-none">
+                            Home
+                        </a>
+                    </p>
+
+                    <p>
+                        <a href="#services" class="text-white text-decoration-none">
+                            Insurance Services
+                        </a>
+                    </p>
+
+                    <p>
+                        <a href="#about" class="text-white text-decoration-none">
+                            About Us
+                        </a>
+                    </p>
+                </div>
+
+                <div class="col-md-4">
+                    <h5>Customer Account</h5>
+
+                    <p>
+                        <a href="/login" class="text-white text-decoration-none">
+                            Customer Login
+                        </a>
+                    </p>
+
+                    <p>
+                        <a href="/register" class="text-white text-decoration-none">
+                            Customer Registration
+                        </a>
+                    </p>
+
+                    <p>
+                        <a href="/enquiry" class="text-white text-decoration-none">
+                            Submit Enquiry
+                        </a>
+                    </p>
+                </div>
+
+            </div>
+
+            <hr>
+
+            <p class="text-center text-secondary mb-0">
+                © 2026 SecureLife. All rights reserved.
+            </p>
+
+        </div>
+
+    </footer>
+
+
+    <!-- BOOTSTRAP JAVASCRIPT -->
+
+    <script
+        src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+    </script>
+
+</body>
+</html>
